@@ -12,7 +12,7 @@
     "strict": true,    
     "module": "ESNext",
     "sourceMap": true,
-    
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*"

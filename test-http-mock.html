@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test HTTP Mock Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #2196F3;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        button {
+            background-color: #2196F3;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #0b7dda;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        button.danger {
+            background-color: #f44336;
+        }
+        button.danger:hover {
+            background-color: #da190b;
+        }
+        button.success {
+            background-color: #4CAF50;
+        }
+        button.success:hover {
+            background-color: #45a049;
+        }
+        .output {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .success-msg {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .error-msg {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .info-msg {
+            color: #2196F3;
+        }
+        .warning-msg {
+            color: #ff9800;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .button-section {
+            margin-bottom: 15px;
+        }
+        .button-section h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test HTTP Mock Service - POC NPM Library</h1>
+    
+    <div class="grid">
+        <div class="container">
+            <h2>CRUD Operations</h2>
+            
+            <div class="button-section">
+                <h3>Create Mock</h3>
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="mockName" value="Get User API" />
+                </div>
+                <div class="form-group">
+                    <label>URL:</label>
+                    <input type="text" id="mockUrl" value="/api/users/123" />
+                </div>
+                <div class="form-group">
+                    <label>Method:</label>
+                    <select id="mockMethod">
+                        <option value="GET">GET</option>
+                        <option value="POST">POST</option>
+                        <option value="PUT">PUT</option>
+                        <option value="PATCH">PATCH</option>
+                        <option value="DELETE">DELETE</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>HTTP Code:</label>
+                    <input type="number" id="mockHttpCode" value="200" />
+                </div>
+                <div class="form-group">
+                    <label>Response Body (JSON):</label>
+                    <textarea id="mockResponseBody">{"id": 123, "name": "Pedro", "email": "pedro@example.com"}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Service Code:</label>
+                    <input type="text" id="mockServiceCode" value="USER_SERVICE" />
+                </div>
+                <div class="form-group">
+                    <label>Delay (ms):</label>
+                    <input type="number" id="mockDelay" value="0" />
+                </div>
+                <button id="btnCreateMock" class="success">Create Mock</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Read Operations</h3>
+                <div class="form-group">
+                    <label>Mock ID:</label>
+                    <input type="text" id="mockId" placeholder="Enter mock ID" />
+                </div>
+                <button id="btnGetById">Get Mock by ID</button>
+                <button id="btnGetAll">Get All Mocks</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Update Mock</h3>
+                <div class="form-group">
+                    <label>Mock ID to Update:</label>
+                    <input type="text" id="updateMockId" placeholder="Enter mock ID" />
+                </div>
+                <div class="form-group">
+                    <label>New Response Body:</label>
+                    <textarea id="updateResponseBody">{"id": 123, "name": "Pedro Updated", "email": "pedro.updated@example.com"}</textarea>
+                </div>
+                <button id="btnUpdateMock">Update Mock</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Delete Mock</h3>
+                <div class="form-group">
+                    <label>Mock ID to Delete:</label>
+                    <input type="text" id="deleteMockId" placeholder="Enter mock ID" />
+                </div>
+                <button id="btnDeleteMock" class="danger">Delete Mock</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Query Operations</h2>
+
+            <div class="button-section">
+                <h3>Find by URL</h3>
+                <div class="form-group">
+                    <label>URL:</label>
+                    <input type="text" id="findByUrlInput" value="/api/users/123" />
+                </div>
+                <button id="btnFindByUrl">Find by URL</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Find by Service Code</h3>
+                <div class="form-group">
+                    <label>Service Code:</label>
+                    <input type="text" id="findByServiceCodeInput" value="USER_SERVICE" />
+                </div>
+                <button id="btnFindByServiceCode">Find by Service Code</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Get Response Body As JSON</h3>
+                <div class="form-group">
+                    <label>Mock ID:</label>
+                    <input type="text" id="responseBodyMockId" placeholder="Enter mock ID" />
+                </div>
+                <button id="btnGetResponseBody">Get Response Body</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Batch Operations</h3>
+                <button id="btnCreateMultipleMocks" class="success">Create 5 Sample Mocks</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Database Management</h3>
+                <button id="btnClearOutput">Clear Output</button>
+                <button id="btnClearDatabase" class="danger">Clear Database</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Output</h2>
+        <div id="output" class="output">
+            <p class="info-msg">Ready to test. Create or query HTTP mocks...</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createIndexedDbServices } from './lib/indexeddb/init/indexeddb-init.js';
+
+        let httpMockService;
+        let createdMockIds = [];
+
+        // Initialize service
+        async function initService() {
+            const cfg = {
+                dbName: 'HttpMockTestDB',
+                version: 1,
+                stores: [{
+                    name: 'http_mocks',
+                    keyPath: 'id',
+                    autoIncrement: true,
+                    indexes: [
+                        { name: 'by_url', keyPath: 'url' },
+                        { name: 'by_url_method', keyPath: ['url', 'method'] },
+                        { name: 'serviceCode', keyPath: 'serviceCode' }
+                    ]
+                }]
+            };
+
+            const { httpMockService: service } = await createIndexedDbServices(cfg);
+            httpMockService = service;
+            log('✅ HTTP Mock Service initialized!', 'success');
+        }
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success-msg' : type === 'error' ? 'error-msg' : type === 'warning' ? 'warning-msg' : 'info-msg';
+            output.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function logObject(obj, label = '') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const formatted = JSON.stringify(obj, null, 2);
+            output.innerHTML += `<div class="info-msg">[${timestamp}] ${label}</div><pre>${formatted}</pre>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // CRUD Operations
+        async function createMock() {
+            try {
+                const mockData = {
+                    name: document.getElementById('mockName').value,
+                    url: document.getElementById('mockUrl').value,
+                    method: document.getElementById('mockMethod').value,
+                    httpCodeResponseValue: parseInt(document.getElementById('mockHttpCode').value),
+                    responseBody: document.getElementById('mockResponseBody').value,
+                    serviceCode: document.getElementById('mockServiceCode').value,
+                    delayMs: parseInt(document.getElementById('mockDelay').value),
+                    headers: { 'content-type': 'application/json' }
+                };
+
+                log('Creating HTTP mock...', 'info');
+                const created = await httpMockService.createMock(mockData);
+                const id = created.id ?? created.id;
+                createdMockIds.push(id);
+                
+                log(`✅ Mock created with ID: ${id}`, 'success');
+                logObject(created, 'Created Mock:');
+                
+                // Update ID fields
+                document.getElementById('mockId').value = id;
+                document.getElementById('updateMockId').value = id;
+                document.getElementById('responseBodyMockId').value = id;
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function getMockById() {
+            try {
+                const id = document.getElementById('mockId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Mock ID', 'warning');
+                    return;
+                }
+                
+                log(`Getting mock with ID: ${id}...`, 'info');
+                const mock = await httpMockService.getMockById(parseInt(id));
+                
+                if (mock) {
+                    log('✅ Mock found!', 'success');
+                    logObject(mock, 'Mock Details:');
+                } else {
+                    log('❌ Mock not found', 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function getAllMocks() {
+            try {
+                log('Fetching all mocks...', 'info');
+                const mocks = await httpMockService.getAllMocks();
+                log(`✅ Found ${mocks.length} mock(s)`, 'success');
+                logObject(mocks, 'All Mocks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function updateMock() {
+            try {
+                const id = document.getElementById('updateMockId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Mock ID to update', 'warning');
+                    return;
+                }
+
+                log(`Updating mock with ID: ${id}...`, 'info');
+                const existing = await httpMockService.getMockById(parseInt(id));
+                
+                if (!existing) {
+                    log('❌ Mock not found', 'error');
+                    return;
+                }
+
+                existing.responseBody = document.getElementById('updateResponseBody').value;
+                const updated = await httpMockService.updateMock(existing);
+                
+                log('✅ Mock updated successfully!', 'success');
+                logObject(updated, 'Updated Mock:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function deleteMock() {
+            try {
+                const id = document.getElementById('deleteMockId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Mock ID to delete', 'warning');
+                    return;
+                }
+
+                log(`Deleting mock with ID: ${id}...`, 'info');
+                const deleted = await httpMockService.deleteMock(parseInt(id));
+                
+                if (deleted) {
+                    log(`✅ Mock with ID ${id} deleted successfully!`, 'success');
+                    createdMockIds = createdMockIds.filter(mockId => mockId !== parseInt(id));
+                } else {
+                    log('❌ Mock not found', 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Query Operations
+        async function findByUrl() {
+            try {
+                const url = document.getElementById('findByUrlInput').value;
+                if (!url) {
+                    log('⚠️ Please enter a URL', 'warning');
+                    return;
+                }
+
+                log(`Finding mocks with URL: ${url}...`, 'info');
+                const mocks = await httpMockService.findByUrl(url);
+                log(`✅ Found ${mocks.length} mock(s)`, 'success');
+                logObject(mocks, 'Mocks with URL:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function findByServiceCode() {
+            try {
+                const serviceCode = document.getElementById('findByServiceCodeInput').value;
+                if (!serviceCode) {
+                    log('⚠️ Please enter a Service Code', 'warning');
+                    return;
+                }
+
+                log(`Finding mocks with Service Code: ${serviceCode}...`, 'info');
+                const mocks = await httpMockService.findByServiceCode(serviceCode);
+                log(`✅ Found ${mocks.length} mock(s)`, 'success');
+                logObject(mocks, 'Mocks with Service Code:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function getResponseBody() {
+            try {
+                const id = document.getElementById('responseBodyMockId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Mock ID', 'warning');
+                    return;
+                }
+
+                log(`Getting response body for mock ID: ${id}...`, 'info');
+                const responseBody = await httpMockService.getResponseBodyAs(parseInt(id));
+                
+                if (responseBody) {
+                    log('✅ Response body retrieved!', 'success');
+                    logObject(responseBody, 'Response Body:');
+                } else {
+                    log('❌ No response body found', 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function createMultipleMocks() {
+            try {
+                log('Creating 5 sample mocks...', 'info');
+                
+                const sampleMocks = [
+                    {
+                        name: 'Get Users List',
+                        url: '/api/users',
+                        method: 'GET',
+                        serviceCode: 'USER_SERVICE',
+                        httpCodeResponseValue: 200,
+                        responseBody: JSON.stringify([{id: 1, name: 'User 1'}, {id: 2, name: 'User 2'}]),
+                        delayMs: 0
+                    },
+                    {
+                        name: 'Create User',
+                        url: '/api/users',
+                        method: 'POST',
+                        serviceCode: 'USER_SERVICE',
+                        httpCodeResponseValue: 201,
+                        responseBody: JSON.stringify({id: 3, name: 'New User', created: true}),
+                        delayMs: 100
+                    },
+                    {
+                        name: 'Get Products',
+                        url: '/api/products',
+                        method: 'GET',
+                        serviceCode: 'PRODUCT_SERVICE',
+                        httpCodeResponseValue: 200,
+                        responseBody: JSON.stringify([{id: 1, name: 'Product 1', price: 99.99}]),
+                        delayMs: 50
+                    },
+                    {
+                        name: 'Update Product',
+                        url: '/api/products/1',
+                        method: 'PUT',
+                        serviceCode: 'PRODUCT_SERVICE',
+                        httpCodeResponseValue: 200,
+                        responseBody: JSON.stringify({id: 1, name: 'Product 1 Updated', price: 149.99}),
+                        delayMs: 0
+                    },
+                    {
+                        name: 'Delete Product',
+                        url: '/api/products/1',
+                        method: 'DELETE',
+                        serviceCode: 'PRODUCT_SERVICE',
+                        httpCodeResponseValue: 204,
+                        responseBody: '',
+                        delayMs: 0
+                    }
+                ];
+
+                for (const mockData of sampleMocks) {
+                    const created = await httpMockService.createMock(mockData);
+                    const id = created.id ?? created.id;
+                    createdMockIds.push(id);
+                    log(`  ✓ Created: ${mockData.name} (ID: ${id})`, 'success');
+                }
+
+                log('✅ All 5 sample mocks created!', 'success');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '<p class="info-msg">Output cleared. Ready to test...</p>';
+        }
+
+        async function clearDatabase() {
+            try {
+                log('Clearing database...', 'info');
+                const request = indexedDB.deleteDatabase('HttpMockTestDB');
+                
+                request.onsuccess = () => {
+                    log('✅ Database cleared successfully! Reloading page...', 'success');
+                    createdMockIds = [];
+                    setTimeout(() => location.reload(), 1500);
+                };
+                
+                request.onerror = () => {
+                    log('❌ Error clearing database', 'error');
+                };
+                
+                request.onblocked = () => {
+                    log('⚠️ Database deletion blocked. Close all tabs using this database.', 'warning');
+                };
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('btnCreateMock').addEventListener('click', createMock);
+        document.getElementById('btnGetById').addEventListener('click', getMockById);
+        document.getElementById('btnGetAll').addEventListener('click', getAllMocks);
+        document.getElementById('btnUpdateMock').addEventListener('click', updateMock);
+        document.getElementById('btnDeleteMock').addEventListener('click', deleteMock);
+        document.getElementById('btnFindByUrl').addEventListener('click', findByUrl);
+        document.getElementById('btnFindByServiceCode').addEventListener('click', findByServiceCode);
+        document.getElementById('btnGetResponseBody').addEventListener('click', getResponseBody);
+        document.getElementById('btnCreateMultipleMocks').addEventListener('click', createMultipleMocks);
+        document.getElementById('btnClearOutput').addEventListener('click', clearOutput);
+        document.getElementById('btnClearDatabase').addEventListener('click', clearDatabase);
+
+        // Initialize on load
+        initService();
+    </script>
+</body>
+</html>
