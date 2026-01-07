@@ -1,34 +1,22 @@
 import { setDbConfig } from '../config';
-import { Migration, DbContext } from '../context/db-context';
-import { HttpMockService } from '../services/http-mock-service';
-import { DBInitOptions, inspectDbStructure, StoreConfig } from '../utils/inspect-db-structure';
+import { DbContext } from '../context/db-context';
+import { DBInitOptions, inspectDbStructure } from '../utils/inspect-db-structure';
+import { databaseExists } from '../utils/db-validation';
+import { makeMigration } from '../utils/migration-builder';
+import { DUMMY_DB_CONFIG } from './dummy-init-config';
+import { serviceRegistry } from './service-registry';
+
+const DEFAULT_DB_INIT_OPTIONS: DBInitOptions = DUMMY_DB_CONFIG;
 
 /**
- * Genera una función de migración a partir de la configuración de stores.
+ * Cache de instancias de DbContext por nombre de base de datos
  */
-function makeMigration(stores: DBInitOptions['stores']): Migration {
-  function createIndexes(store: IDBObjectStore, indexes?: StoreConfig['indexes']) {
-    if (!indexes) return;
-    for (const idx of indexes) {
-      if (!store.indexNames.contains(idx.name)) {
-        store.createIndex(idx.name, idx.keyPath as any, idx.options ?? {});
-      }
-    }
-  }
-
-  return (db: IDBDatabase) => {
-    for (const s of stores) {
-      if (db.objectStoreNames.contains(s.name)) continue;
-      const store = db.createObjectStore(s.name, { keyPath: s.keyPath, autoIncrement: !!s.autoIncrement });
-      createIndexes(store, s.indexes);
-    }
-  };
-}
+const dbContextCache = new Map<string, DbContext>();
 
 /**
  * Obtiene la configuración real de la base de datos (metadata).
  */
-export async function getIndexedDbConfig() {
+export async function getIndexedDbConfig(): Promise<DBInitOptions> {
   return inspectDbStructure();
 }
 
@@ -37,7 +25,7 @@ export async function getIndexedDbConfig() {
  * @param cfg Configuración inicial opcional (DBInitOptions)
  * @returns Instancia de DbContext ya abierta
  */
-export async function createIndexedDbServices(cfg?: DBInitOptions) {
+export async function createIndexedDbServices(cfg?: DBInitOptions): Promise<Record<string, any>> {
   let resolvedCfg: DBInitOptions | undefined = cfg;
 
   if (!resolvedCfg) {
@@ -52,11 +40,55 @@ export async function createIndexedDbServices(cfg?: DBInitOptions) {
 
   setDbConfig(resolvedCfg);
 
-  // Crea (o abre) la base de datos con la configuración resuelta
-  const ctx = await createDefaultIndexedDb(resolvedCfg);
+  // Verificar si ya existe una instancia en caché
+  if (dbContextCache.has(resolvedCfg.dbName)) {
+    const cachedCtx = dbContextCache.get(resolvedCfg.dbName)!;
+    return buildServicesFromContext(cachedCtx, resolvedCfg);
+  }
 
-  const httpMockService = new HttpMockService(ctx);
-  return { dbContext: ctx, httpMockService };
+  // Validar si la base de datos ya existe
+  const exists = await databaseExists(resolvedCfg);
+  
+  // Crea (o abre) la base de datos con la configuración resuelta
+  const ctx = exists 
+    ? await openExistingIndexedDb(resolvedCfg)
+    : await createDefaultIndexedDb(resolvedCfg);
+
+  // Guardar en caché
+  dbContextCache.set(resolvedCfg.dbName, ctx);
+
+  return buildServicesFromContext(ctx, resolvedCfg);
+}
+
+/**
+ * Construye el objeto de servicios a partir de un DbContext
+ */
+function buildServicesFromContext(ctx: DbContext, cfg: DBInitOptions): Record<string, any> {
+  // Instancia todos los servicios disponibles usando el registry
+  const services: Record<string, any> = {
+    dbContext: ctx
+  };
+
+  // Crea servicios automáticamente desde el registry
+  for (const store of cfg.stores) {
+    const result = serviceRegistry.create(store.name, ctx, store.keyPath);
+    if (result) {
+      services[result.serviceName] = result.service;
+    }
+  }
+
+  return services;
+}
+
+/**
+ * Abre una base de datos IndexedDB existente sin ejecutar migraciones
+ * @param cfg Configuración de la base de datos
+ * @returns Instancia de DbContext ya abierta
+ */
+export async function openExistingIndexedDb(cfg: DBInitOptions): Promise<DbContext> {
+  const ctx = new DbContext(cfg.dbName, cfg.version, []);
+  await ctx.open();
+  return ctx;
 }
 
 /**
@@ -64,28 +96,10 @@ export async function createIndexedDbServices(cfg?: DBInitOptions) {
  * @param cfg Configuración inicial opcional (DBInitOptions)
  * @returns Instancia de DbContext ya abierta
  */
-export async function createDefaultIndexedDb(cfg?: DBInitOptions) {
+export async function createDefaultIndexedDb(cfg?: DBInitOptions): Promise<DbContext> {
   const config: DBInitOptions = cfg ?? DEFAULT_DB_INIT_OPTIONS;
   const migrations = makeMigration(config.stores);
   const ctx = new DbContext(config.dbName, config.version, [migrations]);
   await ctx.open();
   return ctx;
-}
-
-const DEFAULT_HTTP_STORE_OPTIONS: StoreConfig = {
-  name: 'httpMocks',
-  keyPath: 'id',
-  autoIncrement: true,
-  indexes: [
-    { name: 'by_url', keyPath: 'url', options: { unique: false } },
-    { name: 'by_url_method', keyPath: ['url', 'method'], options: { unique: false } },
-    { name: 'serviceCode', keyPath: 'serviceCode', options: { unique: false } }
-  ]
-};
-
-const DEFAULT_DB_INIT_OPTIONS: DBInitOptions = {
-  dbName: 'httpMocksDB',
-  version: 1,
-  stores: [DEFAULT_HTTP_STORE_OPTIONS]
-
 }
