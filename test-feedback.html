@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Feedback Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        button.danger {
+            background-color: #f44336;
+        }
+        button.danger:hover {
+            background-color: #da190b;
+        }
+        button.success {
+            background-color: #4CAF50;
+        }
+        button.success:hover {
+            background-color: #45a049;
+        }
+        button.info {
+            background-color: #2196F3;
+        }
+        button.info:hover {
+            background-color: #0b7dda;
+        }
+        .output {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        .success-msg {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .error-msg {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .info-msg {
+            color: #2196F3;
+        }
+        .warning-msg {
+            color: #ff9800;
+        }
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .button-section {
+            margin-bottom: 15px;
+        }
+        .button-section h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        .form-group {
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            min-height: 60px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Feedback Service - POC NPM Library</h1>
+    
+    <div class="grid">
+        <div class="container">
+            <h2>CRUD Operations</h2>
+            
+            <div class="button-section">
+                <h3>Create Feedback</h3>
+                <div class="form-group">
+                    <label>Registration:</label>
+                    <input type="text" id="registration" value="BCP123456" />
+                </div>
+                <div class="form-group">
+                    <label>Team Member:</label>
+                    <input type="text" id="teamMember" value="Juan Pérez" />
+                </div>
+                <div class="form-group">
+                    <label>Company:</label>
+                    <select id="company">
+                        <option value="BCP">BCP</option>
+                        <option value="Proveedor">Proveedor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Seniority:</label>
+                    <select id="seniority">
+                        <option value="Junior">Junior</option>
+                        <option value="Semi-Senior" selected>Semi-Senior</option>
+                        <option value="Senior">Senior</option>
+                        <option value="Lead">Lead</option>
+                        <option value="Architect">Architect</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Squad:</label>
+                    <input type="text" id="squad" value="Pagos Digital" />
+                </div>
+                <div class="form-group">
+                    <label>Product Owner:</label>
+                    <input type="text" id="productOwner" value="María González" />
+                </div>
+                <div class="form-group">
+                    <label>Focal Point:</label>
+                    <input type="text" id="focalPoint" value="Carlos Rodríguez" />
+                </div>
+                <div class="form-group">
+                    <label>General Rating:</label>
+                    <select id="generalRating">
+                        <option value="Excelente">Excelente</option>
+                        <option value="Muy Bueno" selected>Muy Bueno</option>
+                        <option value="Bueno">Bueno</option>
+                        <option value="Regular">Regular</option>
+                        <option value="Necesita Mejorar">Necesita Mejorar</option>
+                    </select>
+                </div>
+                <button id="btnCreateFeedback" class="success">Create Feedback</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Read Operations</h3>
+                <div class="form-group">
+                    <label>Feedback ID:</label>
+                    <input type="text" id="feedbackId" placeholder="Enter feedback ID" />
+                </div>
+                <button id="btnGetById">Get Feedback by ID</button>
+                <button id="btnGetAll">Get All Feedbacks</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Update Feedback</h3>
+                <div class="form-group">
+                    <label>Feedback ID to Update:</label>
+                    <input type="text" id="updateFeedbackId" placeholder="Enter feedback ID" />
+                </div>
+                <div class="form-group">
+                    <label>New General Rating:</label>
+                    <select id="updateRating">
+                        <option value="Excelente">Excelente</option>
+                        <option value="Muy Bueno">Muy Bueno</option>
+                        <option value="Bueno">Bueno</option>
+                        <option value="Regular">Regular</option>
+                        <option value="Necesita Mejorar">Necesita Mejorar</option>
+                    </select>
+                </div>
+                <button id="btnUpdateFeedback">Update Feedback</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Delete Feedback</h3>
+                <div class="form-group">
+                    <label>Feedback ID to Delete:</label>
+                    <input type="text" id="deleteFeedbackId" placeholder="Enter feedback ID" />
+                </div>
+                <button id="btnDeleteFeedback" class="danger">Delete Feedback</button>
+            </div>
+        </div>
+
+        <div class="container">
+            <h2>Query Operations</h2>
+
+            <div class="button-section">
+                <h3>Find by Registration</h3>
+                <div class="form-group">
+                    <label>Registration:</label>
+                    <input type="text" id="findByRegistrationInput" value="BCP123456" />
+                </div>
+                <button id="btnFindByRegistration" class="info">Find by Registration</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Find by Squad</h3>
+                <div class="form-group">
+                    <label>Squad:</label>
+                    <input type="text" id="findBySquadInput" value="Pagos Digital" />
+                </div>
+                <button id="btnFindBySquad" class="info">Find by Squad</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Find by Company</h3>
+                <div class="form-group">
+                    <label>Company:</label>
+                    <select id="findByCompanyInput">
+                        <option value="BCP">BCP</option>
+                        <option value="Proveedor">Proveedor</option>
+                    </select>
+                </div>
+                <button id="btnFindByCompany" class="info">Find by Company</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Find by Action Status</h3>
+                <div class="form-group">
+                    <label>Status:</label>
+                    <select id="findByStatusInput">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En Progreso">En Progreso</option>
+                        <option value="Completado">Completado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <button id="btnFindByStatus" class="info">Find by Status</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Find by Date Range</h3>
+                <div class="form-group">
+                    <label>Start Date:</label>
+                    <input type="date" id="startDate" value="2026-01-01" />
+                </div>
+                <div class="form-group">
+                    <label>End Date:</label>
+                    <input type="date" id="endDate" value="2026-12-31" />
+                </div>
+                <button id="btnFindByDateRange" class="info">Find by Date Range</button>
+            </div>
+
+            <div class="button-section">
+                <h3>Database Management</h3>
+                <button id="btnClearOutput">Clear Output</button>
+                <button id="btnClearDatabase" class="danger">Clear Database</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Output</h2>
+        <div id="output" class="output">
+            <p class="info-msg">Ready to test. Create or query feedbacks...</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { createIndexedDbServices } from './lib/indexeddb/init/indexeddb-init.js';
+        import { FeedbackService } from './lib/indexeddb/services/feedback-service.js';
+
+        let feedbackService;
+        let createdFeedbackIds = [];
+
+        // Initialize service
+        async function initService() {
+            const cfg = {
+                dbName: 'FeedbackTestDB',
+                version: 1,
+                stores: [{
+                    name: 'feedbacks',
+                    keyPath: 'id',
+                    autoIncrement: true,
+                    indexes: [
+                        { name: 'idx_registration', keyPath: 'registration' },
+                        { name: 'idx_squad', keyPath: 'squad' },
+                        { name: 'idx_productOwner', keyPath: 'productOwner' },
+                        { name: 'idx_focalPoint', keyPath: 'focalPoint' },
+                        { name: 'idx_company', keyPath: 'company' },
+                        { name: 'idx_seniority', keyPath: 'seniority' }
+                    ]
+                }]
+            };
+
+            const { dbContext } = await createIndexedDbServices(cfg);
+            feedbackService = new FeedbackService(dbContext, 'feedbacks', 'id');
+            log('✅ Feedback Service initialized!', 'success');
+        }
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'success' ? 'success-msg' : type === 'error' ? 'error-msg' : type === 'warning' ? 'warning-msg' : 'info-msg';
+            output.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function logObject(obj, label = '') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            const formatted = JSON.stringify(obj, null, 2);
+            output.innerHTML += `<div class="info-msg">[${timestamp}] ${label}</div><pre>${formatted}</pre>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // CRUD Operations
+        async function createFeedback() {
+            try {
+                const feedbackData = {
+                    registration: document.getElementById('registration').value,
+                    teamMember: document.getElementById('teamMember').value,
+                    company: document.getElementById('company').value,
+                    seniority: document.getElementById('seniority').value,
+                    squad: document.getElementById('squad').value,
+                    productOwner: document.getElementById('productOwner').value,
+                    focalPoint: document.getElementById('focalPoint').value,
+                    poclacDate: new Date(),
+                    feedbackProvider: document.getElementById('productOwner').value,
+                    generalRating: document.getElementById('generalRating').value,
+                    performanceWhat: 'Supera Expectativas',
+                    performanceHow: 'Cumple Expectativas',
+                    performanceAchievements: 'Implementó exitosamente 3 features críticos',
+                    feedbackType: 'Positivo',
+                    feedbackDetails: {
+                        situation: 'Durante el sprint, en la revisión de código',
+                        behavior: 'Mostró proactividad y ayudó al equipo',
+                        impact: 'Mejoró la calidad del código'
+                    },
+                    userExpectations: 'Continuar mejorando',
+                    actionPlan: [
+                        {
+                            actionable: 'Liderar próxima code review',
+                            responsible: 'CL',
+                            commitmentDate: new Date('2026-02-01'),
+                            status: 'Pendiente',
+                            details: 'Preparar material'
+                        }
+                    ]
+                };
+
+                log('Creating feedback...', 'info');
+                const created = await feedbackService.createFeedback(feedbackData);
+                const id = created.id ?? created._id;
+                createdFeedbackIds.push(id);
+                
+                log(`✅ Feedback created with ID: ${id}`, 'success');
+                logObject(created, 'Created Feedback:');
+                
+                // Update ID fields
+                document.getElementById('feedbackId').value = id;
+                document.getElementById('updateFeedbackId').value = id;
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function getFeedbackById() {
+            try {
+                const id = document.getElementById('feedbackId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Feedback ID', 'warning');
+                    return;
+                }
+                
+                log(`Getting feedback with ID: ${id}...`, 'info');
+                const feedback = await feedbackService.getFeedbackById(parseInt(id));
+                
+                if (feedback) {
+                    log('✅ Feedback found!', 'success');
+                    logObject(feedback, 'Feedback Details:');
+                } else {
+                    log('❌ Feedback not found', 'error');
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function getAllFeedbacks() {
+            try {
+                log('Fetching all feedbacks...', 'info');
+                const feedbacks = await feedbackService.getAllFeedbacks();
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'All Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function updateFeedback() {
+            try {
+                const id = document.getElementById('updateFeedbackId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Feedback ID to update', 'warning');
+                    return;
+                }
+
+                log(`Updating feedback with ID: ${id}...`, 'info');
+                const existing = await feedbackService.getFeedbackById(parseInt(id));
+                
+                if (!existing) {
+                    log('❌ Feedback not found', 'error');
+                    return;
+                }
+
+                existing.generalRating = document.getElementById('updateRating').value;
+                const updated = await feedbackService.updateFeedback(existing);
+                
+                log('✅ Feedback updated successfully!', 'success');
+                logObject(updated, 'Updated Feedback:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function deleteFeedback() {
+            try {
+                const id = document.getElementById('deleteFeedbackId').value;
+                if (!id) {
+                    log('⚠️ Please enter a Feedback ID to delete', 'warning');
+                    return;
+                }
+
+                log(`Deleting feedback with ID: ${id}...`, 'info');
+                await feedbackService.deleteFeedback(parseInt(id));
+                
+                log(`✅ Feedback with ID ${id} deleted successfully!`, 'success');
+                createdFeedbackIds = createdFeedbackIds.filter(feedbackId => feedbackId !== parseInt(id));
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Query Operations
+        async function findByRegistration() {
+            try {
+                const registration = document.getElementById('findByRegistrationInput').value;
+                if (!registration) {
+                    log('⚠️ Please enter a Registration', 'warning');
+                    return;
+                }
+
+                log(`Finding feedbacks with registration: ${registration}...`, 'info');
+                const feedbacks = await feedbackService.findByRegistration(registration);
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function findBySquad() {
+            try {
+                const squad = document.getElementById('findBySquadInput').value;
+                if (!squad) {
+                    log('⚠️ Please enter a Squad', 'warning');
+                    return;
+                }
+
+                log(`Finding feedbacks in squad: ${squad}...`, 'info');
+                const feedbacks = await feedbackService.findBySquad(squad);
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function findByCompany() {
+            try {
+                const company = document.getElementById('findByCompanyInput').value;
+
+                log(`Finding feedbacks from company: ${company}...`, 'info');
+                const feedbacks = await feedbackService.findByCompany(company);
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function findByActionStatus() {
+            try {
+                const status = document.getElementById('findByStatusInput').value;
+
+                log(`Finding feedbacks with action status: ${status}...`, 'info');
+                const feedbacks = await feedbackService.findByActionStatus(status);
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        async function findByDateRange() {
+            try {
+                const startDate = new Date(document.getElementById('startDate').value);
+                const endDate = new Date(document.getElementById('endDate').value);
+
+                log(`Finding feedbacks between ${startDate.toLocaleDateString()} and ${endDate.toLocaleDateString()}...`, 'info');
+                const feedbacks = await feedbackService.findByDateRange(startDate, endDate);
+                log(`✅ Found ${feedbacks.length} feedback(s)`, 'success');
+                logObject(feedbacks, 'Feedbacks:');
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '<p class="info-msg">Output cleared. Ready to test...</p>';
+        }
+
+        async function clearDatabase() {
+            try {
+                log('Clearing database...', 'info');
+                const request = indexedDB.deleteDatabase('FeedbackDB');
+                
+                request.onsuccess = () => {
+                    log('✅ Database cleared successfully! Reloading page...', 'success');
+                    createdFeedbackIds = [];
+                    setTimeout(() => location.reload(), 1500);
+                };
+                
+                request.onerror = () => {
+                    log('❌ Error clearing database', 'error');
+                };
+                
+                request.onblocked = () => {
+                    log('⚠️ Database deletion blocked. Close all tabs using this database.', 'warning');
+                };
+            } catch (error) {
+                log(`❌ Error: ${error.message}`, 'error');
+                console.error(error);
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('btnCreateFeedback').addEventListener('click', createFeedback);
+        document.getElementById('btnGetById').addEventListener('click', getFeedbackById);
+        document.getElementById('btnGetAll').addEventListener('click', getAllFeedbacks);
+        document.getElementById('btnUpdateFeedback').addEventListener('click', updateFeedback);
+        document.getElementById('btnDeleteFeedback').addEventListener('click', deleteFeedback);
+        document.getElementById('btnFindByRegistration').addEventListener('click', findByRegistration);
+        document.getElementById('btnFindBySquad').addEventListener('click', findBySquad);
+        document.getElementById('btnFindByCompany').addEventListener('click', findByCompany);
+        document.getElementById('btnFindByStatus').addEventListener('click', findByActionStatus);
+        document.getElementById('btnFindByDateRange').addEventListener('click', findByDateRange);
+        document.getElementById('btnClearOutput').addEventListener('click', clearOutput);
+        document.getElementById('btnClearDatabase').addEventListener('click', clearDatabase);
+
+        // Initialize on load
+        initService();
+    </script>
+</body>
+</html>
