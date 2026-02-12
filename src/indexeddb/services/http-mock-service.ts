@@ -123,10 +123,15 @@ export class HttpMockService implements IHttpMockService {
 
   async findByIndex(value: IDBValidKey | IDBKeyRange, indexName?: string, expectedKeyPath?: string | string[], storeName?: string): Promise<HttpMockEntity[]> {
     const target = storeName ?? this.defaultStore;
-    if (Array.isArray(value)) {
-      return await this.getRepo(target).findByIndex(IDBKeyRange.only(value as unknown as IDBValidKey), indexName ?? undefined, expectedKeyPath);
+    try {
+      if (Array.isArray(value)) {
+        return await this.getRepo(target).findByIndex(IDBKeyRange.only(value as unknown as IDBValidKey), indexName ?? undefined, expectedKeyPath);
+      }
+      return await this.getRepo(target).findByIndex(value, indexName ?? undefined, expectedKeyPath);
+    } catch (error) {
+      console.warn(`HttpMockService.findByIndex: ${(error as Error).message}`);
+      return [];
     }
-    return await this.getRepo(target).findByIndex(value, indexName ?? undefined, expectedKeyPath);
   }
 
   async getResponseBodyAs<T>(id: IDBValidKey, storeName?: string): Promise<T | null> {

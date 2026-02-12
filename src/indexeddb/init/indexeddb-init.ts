@@ -103,3 +103,27 @@ export async function createDefaultIndexedDb(cfg?: DBInitOptions): Promise<DbCon
   await ctx.open();
   return ctx;
 }
+
+/**
+ * Elimina una base de datos de IndexedDB
+ * @param config Configuración de la base de datos a eliminar
+ * @returns true si la base de datos fue eliminada exitosamente, false en caso contrario
+ */
+export async function deleteDatabase(config: DBInitOptions): Promise<boolean> {
+  return new Promise<boolean>((resolve) => {
+    const request = indexedDB.deleteDatabase(config.dbName);
+
+    request.onsuccess = () => {
+      resolve(true);
+    };
+
+    request.onerror = () => {
+      resolve(false);
+    };
+
+    request.onblocked = () => {
+      // La base de datos está bloqueada por otra conexión
+      resolve(false);
+    };
+  });
+}
