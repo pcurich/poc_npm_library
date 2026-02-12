@@ -7,10 +7,12 @@ export { IHttpMockService } from './indexeddb/services/i-http-mock-service';
 export { FeedbackService } from './indexeddb/services/feedback-service';
 export { IFeedbackService } from './indexeddb/services/i-feedback-service';
 
+export { BaseEntity } from './indexeddb/entities/base-entity';
+
 export { HttpMockEntity } from './indexeddb/entities/http-mock-entity';
 export { FeedbackEntity, FeedbackDetails, ActionPlan, FeedbackType, ActionableStatus, ActionResponsible, Seniority, CompanyType, GeneralRating, PerformanceLevel } from './indexeddb/entities/feedback-entity';
 
-export { createIndexedDbServices, getIndexedDbConfig, createDefaultIndexedDb, openExistingIndexedDb } from './indexeddb/init/indexeddb-init';
+export { createIndexedDbServices, getIndexedDbConfig, createDefaultIndexedDb, openExistingIndexedDb, deleteDatabase } from './indexeddb/init/indexeddb-init';
 
 export { databaseExists } from './indexeddb/utils/db-validation';
 export { makeMigration } from './indexeddb/utils/migration-builder';
